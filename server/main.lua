@@ -89,10 +89,19 @@ local function nearest(centre, players)
     return best
 end
 
+---Is the handle still the ped this slot made? The game can hand a freed handle to another entity.
+---@param slot GangSlot?
+---@return boolean
+local function isOurs(slot)
+    if not slot or not slot.ped or not slot.netId then return false end
+    if not DoesEntityExist(slot.ped) or GetEntityType(slot.ped) ~= 1 then return false end
+    return NetworkGetEntityFromNetworkId(slot.netId) == slot.ped
+end
+
 ---@param slot GangSlot?
 ---@return boolean down true when the member is dead or its ped is gone
 local function down(slot)
-    if not slot or not slot.ped or not DoesEntityExist(slot.ped) then return true end
+    if not isOurs(slot) then return true end
 
     if GetEntityHealth(slot.ped) > DEAD_HEALTH then
         slot.seenAlive = true
@@ -106,10 +115,11 @@ end
 ---Takes a member's ped off the registry and out of the game.
 ---@param slot GangSlot?
 local function clear(slot)
-    if not slot or not slot.ped or not DoesEntityExist(slot.ped) then return end
+    if not isOurs(slot) then return end
 
     pcall(function() exports.dps_npc:Remove(slot.netId) end)
     DeleteEntity(slot.ped)
+    slot.ped, slot.netId = nil, nil
 end
 
 ---@param member table
