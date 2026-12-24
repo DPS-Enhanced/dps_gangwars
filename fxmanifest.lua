@@ -1,24 +1,30 @@
 fx_version 'cerulean'
-games { 'gta5' }
+games { 'gta5', 'gta5enhanced' }
 lua54 'yes'
 
-name 'dps-gangwars'
-author 'DaemonAlex'
-description 'Gang ambient AI system - augments rcore_gangs with intelligent NPCs, territory population, and war reinforcements'
-version '2.3.1'
+name 'dps_gangwars'
+author 'DPS'
+description 'Gang presence: standing crews at fixed spots, spawned by the server so every player sees the same people.'
+version '3.0.0'
+license 'MIT'
 
 shared_scripts {
     '@ox_lib/init.lua',
+    '@dps_npc/shared/util.lua',
+    '@dps_npc/shared/gangs.lua',
     'config.lua',
-    'bridge/init.lua',
-    'bridge/rcore_gangs.lua',
-    'bridge/standalone.lua'
 }
 
-client_script 'client.lua'
-server_script 'server.lua'
+client_scripts {
+    'client/main.lua',
+}
+
+server_scripts {
+    'server/main.lua',
+}
 
 dependencies {
+    '/onesync',
     'ox_lib',
-    'qbx_core',
+    'dps_npc',
 }
