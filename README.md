@@ -40,7 +40,7 @@ Twelve members of the Italian Mob, in five places.
 
 The five at the pizza shop stand in a ring and face each other.
 
-The capo and the soldiers use stock ped names that never spawn on the street: `u_m_m_vince`, `u_m_y_caleb`, `u_m_y_proldriver_01`, `u_m_y_abner` and `u_m_y_babyd`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
+The capo and the soldiers use stock ped names that never spawn on the street: `u_m_m_vince`, `u_m_y_caleb`, `u_m_y_proldriver_01`, `u_m_y_abner`, `u_m_y_babyd`, `cs_josh` and `cs_josef`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
 
 ## How spawning works
 
