@@ -24,11 +24,11 @@ Config = {
 
                 -- Point 1
                 { role = 'soldier', model = 'u_m_y_caleb', scenario = 'WORLD_HUMAN_SMOKING', weapon = 'WEAPON_PISTOL', coords = vector4(698.38, -762.14, 25.5, 270.0) },
-                { role = 'soldier', model = 'u_m_y_proldriver_01', scenario = 'WORLD_HUMAN_HANG_OUT_STREET', weapon = 'WEAPON_PISTOL', coords = vector4(699.58, -762.14, 25.5, 90.0) },
+                { role = 'soldier', model = 'cs_josh', scenario = 'WORLD_HUMAN_HANG_OUT_STREET', weapon = 'WEAPON_PISTOL', coords = vector4(699.58, -762.14, 25.5, 90.0) },
 
                 -- Point 2
                 { role = 'soldier', model = 'u_m_y_abner', scenario = 'WORLD_HUMAN_GUARD_STAND', weapon = 'WEAPON_PISTOL', coords = vector4(760.05, -752.71, 26.06, 270.0) },
-                { role = 'soldier', model = 'u_m_y_babyd', scenario = 'WORLD_HUMAN_SMOKING', weapon = 'WEAPON_PISTOL', coords = vector4(761.25, -752.71, 26.06, 90.0) },
+                { role = 'soldier', model = 'cs_josef', scenario = 'WORLD_HUMAN_SMOKING', weapon = 'WEAPON_PISTOL', coords = vector4(761.25, -752.71, 26.06, 90.0) },
 
                 -- Point 3
                 { role = 'soldier', model = 'u_m_y_caleb', scenario = 'WORLD_HUMAN_STAND_MOBILE', weapon = 'WEAPON_PISTOL', coords = vector4(730.29, -780.94, 25.44, 0.0) },
