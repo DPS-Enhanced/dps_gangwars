@@ -95,6 +95,8 @@ end
 local function isOurs(slot)
     if not slot or not slot.ped or not slot.netId then return false end
     if not DoesEntityExist(slot.ped) or GetEntityType(slot.ped) ~= 1 then return false end
+    if IsPedAPlayer(slot.ped) then return false end
+    if slot.model and GetEntityModel(slot.ped) & 0xFFFFFFFF ~= slot.model then return false end
     return NetworkGetEntityFromNetworkId(slot.netId) == slot.ped
 end
 
@@ -184,7 +186,8 @@ local function spawnMember(key, crew, index)
         return skipped(key, index, ('dps_npc refused it: %s'):format(tostring(called and reason or ok)))
     end
 
-    return { ped = ped, netId = netId }
+    local model = GetEntityModel(ped) & 0xFFFFFFFF
+    return { ped = ped, netId = netId, model = model ~= 0 and model or nil }
 end
 
 ---@param key string
@@ -294,6 +297,17 @@ lib.addCommand('gangstatus', {
 
     if not source or source == 0 then return end
     lib.notify(source, { title = 'Gang status', description = table.concat(lines, '\n'), type = 'inform' })
+end)
+
+AddEventHandler('entityRemoved', function(entity)
+    for _, crew in pairs(crews) do
+        for _, slot in pairs(crew.slots or {}) do
+            if slot.ped == entity then
+                slot.ped, slot.netId, slot.model = nil, nil, nil
+                return
+            end
+        end
+    end
 end)
 
 AddEventHandler('onResourceStop', function(resource)
