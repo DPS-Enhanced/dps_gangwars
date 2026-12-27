@@ -46,7 +46,7 @@ end
 ---@return boolean
 local function memberOk(member)
     return type(member) == 'table' and type(member.coords) == 'vector4'
-        and type(member.model) == 'string' and type(member.scenario) == 'string'
+        and type(member.model) == 'string' and type(member.does) == 'string'
 end
 
 ---@param config table
@@ -58,7 +58,7 @@ local function crewFault(config)
 
     for index = 1, #config.members do
         if not memberOk(config.members[index]) then
-            return ('member %d needs coords as a vector4, a model and a scenario'):format(index)
+            return ('member %d needs coords as a vector4, a model and what it does'):format(index)
         end
     end
 end
