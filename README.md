@@ -40,7 +40,7 @@ Twelve members of the Italian Mob, in five places.
 
 The five at the pizza shop stand in a ring and face each other.
 
-The capo and the soldiers use stock ped names that never spawn on the street: `u_m_m_vince`, `u_m_y_caleb`, `u_m_y_proldriver_01`, `u_m_y_abner`, `u_m_y_babyd`, `cs_josh` and `cs_josef`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
+The capo and one soldier use stock ped names that never spawn on the street: `u_m_m_vince` and `u_m_y_proldriver_01`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
 
 ## How spawning works
 
@@ -128,7 +128,7 @@ It also works from the server console.
 3. Look for this line in the console:
 
 ```
-[dps_gangwars] v3.0.0 ready: 1 crews, 12 members
+[dps_gangwars] v3.0.1 ready: 1 crews, 12 members
 ```
 
 ## Needs
@@ -154,4 +154,5 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.0.1** All 12 members have a face of their own, and the five at the pizza tables stand on clear floor. Not yet seen in game.
 - **3.0.0** Rewritten from dps-gangwars 2.3.1 as a small server-owned resource. Presence only: the Little Italy crew. The framework bridge, the wars, the corner events and the drive-bys are gone for now.
