@@ -10,13 +10,15 @@ Rewritten from dps-gangwars 2.3.1.
 
 ## What it does today
 
-Presence only. A crew stands at fixed spots. The server spawns it, so every player sees the
+Presence only. A crew has fixed posts and short beats. The server spawns it, so every player sees the
 same people in the same places.
 
 There are no fights, no wars, no corners and no drive-bys yet. There is nothing to click, no
 blip and no key.
 
-- A crew member stands on a post and plays a scenario: smoking, on the phone, on guard.
+- A crew member behaves like a person (`dps_npc`): two of them talk in turns, others look around, rub their hands, check the time.
+- Some walk a beat. Sal goes round his tables, Vinnie checks the club door, two soldiers walk their block.
+- When somebody has a gun out in Little Italy, the soldiers within 60 m turn to it, step forward and draw. They do not shoot unless attacked.
 - A member who gets pushed off the post walks back.
 - Soldiers carry a holstered pistol. They leave players alone and fight back when attacked.
 - Contacts are the named faces. They cannot be hurt, do not flee and do not fight.
@@ -38,9 +40,9 @@ Twelve members of the Italian Mob, in five places.
 | Point 2 | Two soldiers | Soldier |
 | Point 3 | One soldier | Soldier |
 
-The five at the pizza shop stand in a ring and face each other.
+At the pizza shop Frankie and Paulie talk, and so do the two soldiers. Sal walks between the tables.
 
-The capo and the soldiers use stock ped names that never spawn on the street: `u_m_m_vince`, `u_m_y_caleb`, `u_m_y_proldriver_01`, `u_m_y_abner`, `u_m_y_babyd`, `cs_josh` and `cs_josef`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
+The capo and one soldier use stock ped names that never spawn on the street: `u_m_m_vince` and `u_m_y_proldriver_01`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
 
 ## How spawning works
 
@@ -62,7 +64,7 @@ A player's game only does one thing: when it controls a crew ped, it puts that p
 It sends nothing to the server.
 
 A crew ped carries one state value, `dps_gang`. It only says which crew and which member the
-ped is. The post, the scenario and the weapon are read from the config on the player's game.
+ped is. The post, the beat, the behaviour and the weapon are read from the config on the player's game.
 A ped whose model does not match that member is ignored.
 
 ## Settings
@@ -94,7 +96,9 @@ The key, here `mob_little_italy`, is also the area name for the ped budget.
 |---|---|
 | `coords` | A `vector4`: the post, and the heading. Heading 0 faces north, 90 faces west. |
 | `model` | The ped model name |
-| `scenario` | The scenario played on the post |
+| `does` | A role from `dps_npc`: `mob`, `guard` or `talker` |
+| `talk`, `side` | For a `talker`: the number of the pair, and side 1 or 2 |
+| `beat`, `stay` | Places to walk to in straight clear lines, `{ vector4, milliseconds }`, and how long to stay on the post in between |
 | `role` | A short text, for example `'soldier'` or `'Capo'` |
 | `contact` | `true` for a named face. Leave out for a soldier. |
 | `name` | The contact's name |
@@ -128,7 +132,7 @@ It also works from the server console.
 3. Look for this line in the console:
 
 ```
-[dps_gangwars] v3.0.0 ready: 1 crews, 12 members
+[dps_gangwars] v3.0.1 ready: 1 crews, 12 members
 ```
 
 ## Needs
@@ -154,4 +158,6 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.1.0** The crew moves: conversations, beats, and soldiers who step forward when a gun is out. `scenario` in the config is now `does`. Not yet seen in game.
+- **3.0.1** All 12 members have a face of their own, and the five at the pizza tables stand on clear floor. Not yet seen in game.
 - **3.0.0** Rewritten from dps-gangwars 2.3.1 as a small server-owned resource. Presence only: the Little Italy crew. The framework bridge, the wars, the corner events and the drive-bys are gone for now.
