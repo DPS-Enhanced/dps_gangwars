@@ -158,6 +158,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.1.1** One soldier at the pizza shop has another face; the old one now guards the restaurant terrace. Not yet seen in game.
 - **3.1.0** The crew moves: conversations, beats, and soldiers who step forward when a gun is out. `scenario` in the config is now `does`. Not yet seen in game.
 - **3.0.1** All 12 members have a face of their own, and the five at the pizza tables stand on clear floor. Not yet seen in game.
 - **3.0.0** Rewritten from dps-gangwars 2.3.1 as a small server-owned resource. Presence only: the Little Italy crew. The framework bridge, the wars, the corner events and the drive-bys are gone for now.
