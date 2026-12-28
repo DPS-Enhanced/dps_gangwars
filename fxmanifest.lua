@@ -5,7 +5,7 @@ lua54 'yes'
 name 'dps_gangwars'
 author 'DPS'
 description 'Gang presence: standing crews at fixed spots, spawned by the server so every player sees the same people.'
-version '3.2.3'
+version '3.4.0'
 license 'MIT'
 
 shared_scripts {
@@ -13,6 +13,7 @@ shared_scripts {
     '@dps_npc/shared/util.lua',
     '@dps_npc/shared/gangs.lua',
     'config.lua',
+    'shared/lines.lua',
 }
 
 client_scripts {
@@ -20,6 +21,7 @@ client_scripts {
 }
 
 server_scripts {
+    'server/fight.lua',
     'server/main.lua',
 }
 
