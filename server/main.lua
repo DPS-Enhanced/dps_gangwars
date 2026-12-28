@@ -159,9 +159,17 @@ end
 
 ---Hands a member with a back story to dps_ainpcs, so players can talk to them.
 ---@param member table
-local function giveVoice(member)
+---@param members table everybody in the same crew
+local function giveVoice(member, members)
     if not member.person or GetResourceState('dps_ainpcs') ~= 'started' then return end
-    if not exports.dps_ainpcs:RegisterExternalNPC({ id = member.person, homeLocation = member.coords }) then
+    -- the one they stand talking with, when that is somebody without a story: may say a line in between
+    local buddy
+    for _, other in ipairs(members) do
+        if member.talk and other.talk == member.talk and other ~= member and not other.person then
+            buddy = { model = other.model, coords = other.coords }
+        end
+    end
+    if not exports.dps_ainpcs:RegisterExternalNPC({ id = member.person, homeLocation = member.coords, standsWith = buddy }) then
         say(('%s can not talk: dps_ainpcs refused'):format(member.person))
     end
 end
@@ -198,7 +206,7 @@ local function spawnMember(key, crew, index)
         return skipped(key, index, ('dps_npc refused it: %s'):format(tostring(called and reason or ok)))
     end
 
-    giveVoice(member)
+    giveVoice(member, Config.Crews[key].members)
 
     local model = GetEntityModel(ped) & 0xFFFFFFFF
     return { ped = ped, netId = netId, model = model ~= 0 and model or nil }
