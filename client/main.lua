@@ -3,7 +3,8 @@
 -- The server spawns and removes every crew ped. Tasks only work on the game that controls a ped, so
 -- that game puts it on its post, lets it live (dps_npc) and walks it along its beat. Where somebody
 -- is on a beat follows from the server's clock, so it carries on when another game takes over.
--- Nothing here is sent to the server.
+-- The one thing sent to the server is that a soldier was hit. The server answers with who fights whom
+-- (server/fight.lua).
 --
 -- The state value on a ped only says which config member it is. A player's game can write
 -- state values on a ped it controls, so everything else is read from this game's own config,
@@ -50,7 +51,12 @@ local NEUTRAL <const>, ALLY <const> = 3, 1
 local groups = {}
 ---@type table<string, table<integer, GangPost|false>> crew key -> member index -> post, false when the member is unusable
 local posts = {}
----@type table<integer, { at: any, living: boolean?, forward: boolean?, standing: boolean? }> ped -> what this game has it doing
+---The state value with a crew's fight: { on = { { index, player, mode, warning } } }
+local FIGHT <const> = 'gangFight:'
+---How often a fight is looked at, and how long a soldier gets before he is sent in again, in milliseconds.
+local FIGHT_LOOK <const>, AGAIN <const> = 500, 3000
+
+---@type table<integer, { at: any, living: boolean?, forward: boolean?, standing: boolean?, fight: string?, sentAt: integer? }> ped -> what this game has it doing
 local applied = {}
 
 ---@param gang string
@@ -155,10 +161,8 @@ local function setUp(ped, post)
     end
 
     SetPedCombatAttributes(ped, 46, true)
-
-    if post.weapon then
-        GiveWeaponToPed(ped, post.weapon, 60, true, false)
-    end
+    -- Without a gun on him he can only use his fists. He gets it when it is time for one.
+    RemoveAllPedWeapons(ped, true)
 end
 
 ---@param ped integer
@@ -182,6 +186,20 @@ local function placeOf(post)
     return place
 end
 
+---@param ped integer
+---@param post GangPost
+local function drawGun(ped, post)
+    if post.weapon then GiveWeaponToPed(ped, post.weapon, 60, false, true) end
+end
+
+---Is a gun out close to this ped?
+---@param ped integer
+---@return table? alarm where
+local function gunNear(ped)
+    local alarm = GlobalState['streetAlarm:little_italy']
+    return alarm and #(vec2(alarm.x, alarm.y) - GetEntityCoords(ped).xy) <= ALERT and alarm or nil
+end
+
 ---A gun is out nearby: a soldier turns to it, takes a few steps forward and has a hand on the gun.
 ---Nobody shoots unless the crew is attacked.
 ---@param ped integer
@@ -189,10 +207,10 @@ end
 ---@param how table
 ---@return boolean alert
 local function stepForward(ped, post, how)
-    local alarm = GlobalState['streetAlarm:little_italy']
+    local alarm = gunNear(ped)
     local at = GetEntityCoords(ped)
 
-    if not alarm or post.contact or #(vec2(alarm.x, alarm.y) - at.xy) > ALERT then
+    if not alarm or post.contact then
         if how.forward then how.forward, how.living, how.at = nil, nil, nil end
         return false
     end
@@ -210,7 +228,7 @@ local function stepForward(ped, post, how)
     local _, hit = GetShapeTestResult(ray)
 
     ClearPedTasks(ped)
-    if post.weapon then SetCurrentPedWeapon(ped, post.weapon, true) end
+    drawGun(ped, post)
     if hit == true or hit == 1 then
         TaskAchieveHeading(ped, heading, 2000)
     else
@@ -263,15 +281,15 @@ local function tend(ped, data)
         if not how.standing then return end
     end
 
+    if how.fight then return end
     if busy(ped) then
         how.living = nil
+        if not post.contact and GetSelectedPedWeapon(ped) == UNARMED and gunNear(ped) then drawGun(ped, post) end
         return
     end
     if stepForward(ped, post, how) then return end
 
-    if GetSelectedPedWeapon(ped) ~= UNARMED then
-        SetCurrentPedWeapon(ped, UNARMED, true)
-    end
+    if not post.contact and GetSelectedPedWeapon(ped) ~= UNARMED then RemoveAllPedWeapons(ped, true) end
 
     local walking = GetScriptTaskStatus(ped, WALK) ~= NOT_RUNNING
     local at = GetEntityCoords(ped)
@@ -348,6 +366,127 @@ local function sweep()
         if not DoesEntityExist(ped) then applied[ped] = nil end
     end
 end
+
+---Sends a soldier at a player: with his fists, with his gun on them, or shooting.
+---@param ped integer
+---@param post GangPost
+---@param how table
+---@param who integer the player's server id
+---@param mode string
+local function goAt(ped, post, how, who, mode)
+    local player = GetPlayerFromServerId(who)
+    local target = player ~= -1 and GetPlayerPed(player) or 0
+    if target == 0 then return end
+
+    local now, mark = GetGameTimer(), ('%d:%s'):format(who, mode)
+    if how.fight == mark and (mode == 'warn' or IsPedInCombat(ped, target) or now - how.sentAt < AGAIN) then return end
+
+    if how.fight ~= mark then
+        if how.living then exports.dps_npc:Rest(ped) end
+        how.living, how.forward, how.at = nil, nil, nil
+        FreezeEntityPosition(ped, false)
+        -- while he warns them nothing else may set him off
+        SetBlockingOfNonTemporaryEvents(ped, mode == 'warn')
+        if mode == 'fists' then RemoveAllPedWeapons(ped, true) else drawGun(ped, post) end
+        if mode == 'warn' then ClearPedTasks(ped) end
+    end
+    how.fight, how.sentAt = mark, now
+    if mode == 'warn' then
+        TaskAimGunAtEntity(ped, target, 9000, false)
+    else
+        TaskCombatPed(ped, target, 0, 16)
+    end
+end
+
+---It is over: he lets go, puts the gun away and walks back. For a moment nothing sets him off again.
+---@param ped integer
+---@param how table
+local function letItGo(ped, how)
+    how.fight, how.living, how.at = nil, nil, nil
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    ClearPedTasks(ped)
+    RemoveAllPedWeapons(ped, true)
+    SetEntityHealth(ped, GetEntityMaxHealth(ped))
+    SetTimeout(5000, function()
+        if not how.fight and applied[ped] == how and DoesEntityExist(ped) then SetBlockingOfNonTemporaryEvents(ped, false) end
+    end)
+end
+
+---@type table<string, boolean> warnings this game has shown in the fight that is on
+local shown = {}
+
+---A soldier says the warning, over his head and out loud. The voice comes from the server. Every game near shows the same one.
+---@param key string crew key
+---@param on table[]
+local function showWarning(key, on)
+    for _, entry in ipairs(on) do
+        local index, who, mode, line = entry[1], entry[2], entry[3], entry[4]
+        local mark = ('%s:%d:%d'):format(key, who, line)
+        if mode == 'warn' and WarningLines[line] and not shown[mark] then
+            for _, ped in ipairs(GetGamePool('CPed')) do
+                local data = NetworkGetEntityIsNetworked(ped) and not IsPedAPlayer(ped) and Entity(ped).state[STATE]
+                if data and data.crew == key and data.index == index and postOf(ped, data) and not IsEntityDead(ped) then
+                    shown[mark] = true
+                    if GetResourceState('dps-voice') ~= 'started' then
+                        PlayPedAmbientSpeechNative(ped, 'CHALLENGE_THREATEN', 'SPEECH_PARAMS_FORCE_SHOUTED')
+                    end
+                    if GetResourceState('dps_chat') == 'started' then
+                        pcall(function()
+                            exports.dps_chat:ShowBubble(ped, WarningLines[line].text, { tag = 'Soldier', kind = 'npc', duration = 5000 })
+                        end)
+                    end
+                    break
+                end
+            end
+        end
+    end
+end
+
+---@param key string crew key
+local function fightOn(key)
+    local fight = GlobalState[FIGHT .. key]
+    local on = {}
+    for _, entry in ipairs(fight and fight.on or {}) do on[entry[1]] = entry end
+    if fight then showWarning(key, fight.on) else shown = {} end
+
+    for ped, how in pairs(applied) do
+        local data = DoesEntityExist(ped) and not IsEntityDead(ped) and NetworkHasControlOfEntity(ped) and Entity(ped).state[STATE]
+        local post = data and data.crew == key and postOf(ped, data)
+        if post and not post.contact then
+            if on[data.index] then
+                goAt(ped, post, how, on[data.index][2], on[data.index][3])
+            elseif how.fight or not fight and IsPedInCombat(ped, 0) then
+                letItGo(ped, how)
+            end
+        end
+    end
+    return fight ~= nil
+end
+
+---@type table<string, boolean> crews this game is watching the fight of
+local watching = {}
+
+for key in pairs(Config.Crews) do
+    AddStateBagChangeHandler(FIGHT .. key, 'global', function(_, _, value)
+        if not value or watching[key] then return end
+        watching[key] = true
+        CreateThread(function()
+            repeat Wait(FIGHT_LOOK) until not fightOn(key)
+            watching[key] = nil
+        end)
+    end)
+end
+
+-- A soldier this game moves was hit by a player: the server hears it, and decides.
+AddEventHandler('gameEventTriggered', function(event, data)
+    if event ~= 'CEventNetworkEntityDamage' then return end
+    local ped, foe = data[1], data[2]
+    if not applied[ped] or not foe or foe < 1 or not IsEntityAPed(foe) or not IsPedAPlayer(foe) then return end
+    local member = Entity(ped).state[STATE]
+    if member and NetworkHasControlOfEntity(ped) then
+        TriggerServerEvent('dps_gangwars:hit', member.crew, member.index, GetPlayerServerId(NetworkGetPlayerIndexFromPed(foe)))
+    end
+end)
 
 AddStateBagChangeHandler(STATE, nil, function(bagName, _, value)
     local ped = GetEntityFromStateBagName(bagName)

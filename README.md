@@ -13,14 +13,19 @@ Rewritten from dps-gangwars 2.3.1.
 Presence only. A crew has fixed posts and short beats. The server spawns it, so every player sees the
 same people in the same places.
 
-There are no fights, no wars, no corners and no drive-bys yet. There is nothing to click, no
+There are no wars, no corners and no drive-bys yet. There is nothing to click, no
 blip and no key.
 
 - A crew member behaves like a person (`dps_npc`): two of them talk in turns, others look around, rub their hands, check the time.
 - Some walk a beat. Sal goes round his tables, Vinnie checks the club door, two soldiers walk their block.
-- When somebody has a gun out in Little Italy, the soldiers within 60 m turn to it, step forward and draw. They do not shoot unless attacked.
+- When somebody has a gun out in Little Italy, the soldiers within 60 m turn to it, step forward and draw. They do not shoot unless it comes to a fight.
 - A member who gets pushed off the post walks back.
-- Soldiers carry a holstered pistol. They leave players alone and fight back when attacked.
+- Soldiers leave players alone. Hit one and up to three of them beat you up with their fists.
+- They warn you before they shoot: when you have a weapon in your hand, a soldier goes down, or one is losing badly, they put their guns on you and say so. You get 6 seconds.
+- The warning is spoken (`dps-voice`, recorded once) and floats over his head (`dps_chat`). Without those two you hear the shout of the game itself.
+- Back off or put the weapon away and they let you go. Hit one again, or stay close with a weapon, and every soldier within 60 m shoots.
+- Hurt a soldier with a weapon and there is no warning. A punch alone never gets you shot.
+- They stop when you are down, when you get 80 m away, or when you have not hit anybody for 40 seconds. The server decides all of this, so every player sees the same fight.
 - Contacts are the named faces. They cannot be hurt, do not flee and do not fight.
 - Crew peds are registered with `dps_npc`, so `dps_lootpeds` will not let anyone rob them.
 
@@ -160,6 +165,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.3.0** Fists first, then a warning, then guns (`server/fight.lua`). Not yet seen in game.
 - **3.2.3** Rocco has another face. Not yet seen in game.
 - **3.2.2** Tells `dps_ainpcs` who a contact stands with, so that one can say a line too. Not yet seen in game.
 - **3.2.1** The man who stands with the boss is Rocco. Not yet seen in game.

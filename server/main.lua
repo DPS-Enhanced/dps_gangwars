@@ -1,8 +1,8 @@
 -- dps_gangwars, server side: the crews.
 --
 -- The server owns every crew ped. It spawns a crew when a player comes near, replaces a member
--- who died, and removes the crew when everyone has left. A player's game is never asked or
--- believed: there is no net event here, and the state value on a ped is never read back.
+-- who died, and removes the crew when everyone has left. A player's game is never believed: the
+-- state value on a ped is never read back, and the one net event is checked (server/fight.lua).
 
 local RESOURCE <const> = GetCurrentResourceName()
 ---How often the crews are checked, in milliseconds.
@@ -339,6 +339,7 @@ AddEventHandler('onResourceStop', function(resource)
 end)
 
 CreateThread(function()
+    FightsFor(crews, isOurs, down)
     local count, members = 0, 0
 
     for key, config in pairs(Config.Crews) do
