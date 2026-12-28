@@ -162,10 +162,10 @@ end
 ---@param members table everybody in the same crew
 local function giveVoice(member, members)
     if not member.person or GetResourceState('dps_ainpcs') ~= 'started' then return end
-    -- the one they stand talking with, when that is somebody without a story: may say a line in between
+    -- the one they stand talking with: may say a line in between
     local buddy
     for _, other in ipairs(members) do
-        if member.talk and other.talk == member.talk and other ~= member and not other.person then
+        if member.talk and other.talk == member.talk and other ~= member then
             buddy = { model = other.model, coords = other.coords }
         end
     end
@@ -196,8 +196,8 @@ local function spawnMember(key, crew, index)
         return exports.dps_npc:Register(netId, {
             type = contact and 'contact' or 'gang_member',
             gang = crew.gang,
-            lootable = not contact,
-            friskable = not contact,
+            lootable = not member.person,
+            friskable = not member.person,
         })
     end)
 

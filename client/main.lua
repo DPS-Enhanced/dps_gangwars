@@ -31,6 +31,8 @@ local PLAYER <const> = `PLAYER`
 local UNARMED <const> = `WEAPON_UNARMED`
 ---Relationship levels: a crew leaves players alone and stands with its own.
 local NEUTRAL <const>, ALLY <const> = 3, 1
+---Health of somebody with a name. It fills up again, so they can be hit but not killed.
+local NAMED_HEALTH <const> = 2000
 
 ---@class GangPost
 ---@field gang string
@@ -40,7 +42,8 @@ local NEUTRAL <const>, ALLY <const> = 3, 1
 ---@field side integer?
 ---@field stops { at: vector4, from: integer, walk: integer }[]? the beat
 ---@field cycle integer? how long the whole beat takes, in milliseconds
----@field contact boolean
+---@field contact boolean never fights
+---@field person string? somebody with a back story: can be hit, but not killed
 ---@field weapon integer?
 ---@field x number
 ---@field y number
@@ -154,8 +157,13 @@ local function setUp(ped, post)
     SetPedDropsWeaponsWhenDead(ped, false)
     SetPedCanRagdollFromPlayerImpact(ped, false)
 
+    if post.person then
+        SetEntityMaxHealth(ped, NAMED_HEALTH)
+        SetEntityHealth(ped, NAMED_HEALTH)
+        SetPedSuffersCriticalHits(ped, false)
+    end
     if post.contact then
-        SetEntityInvincible(ped, true)
+        SetPedCanRagdoll(ped, false)
         SetBlockingOfNonTemporaryEvents(ped, true)
         return
     end
@@ -281,6 +289,10 @@ local function tend(ped, data)
         if not how.standing then return end
     end
 
+    if post.person and GetEntityHealth(ped) < NAMED_HEALTH then
+        SetEntityHealth(ped, NAMED_HEALTH)
+        ClearPedBloodDamage(ped)
+    end
     if how.fight then return end
     if busy(ped) then
         how.living = nil

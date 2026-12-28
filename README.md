@@ -26,7 +26,8 @@ blip and no key.
 - Back off or put the weapon away and they let you go. Hit one again, or stay close with a weapon, and every soldier within 60 m shoots.
 - Hurt a soldier with a weapon and there is no warning. A punch alone never gets you shot.
 - They stop when you are down, when you get 80 m away, or when you have not hit anybody for 40 seconds. The server decides all of this, so every player sees the same fight.
-- Contacts are the named faces. They cannot be hurt, do not flee and do not fight.
+- Contacts are the named faces. You can hit them but not kill them. They do not flee and do not fight: the soldiers do that for them. Rocco is the exception, he fights.
+- Hit the boss and every soldier within 90 m comes for you. Nobody warns you when that escalates.
 - Crew peds are registered with `dps_npc`, so `dps_lootpeds` will not let anyone rob them.
 
 ## The Little Italy crew
@@ -165,6 +166,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.4.0** Hit the boss and every soldier comes. Rocco can be talked to. Named people can be hit, not killed. Not yet seen in game.
 - **3.3.0** Fists first, then a warning, then guns (`server/fight.lua`). Not yet seen in game.
 - **3.2.3** Rocco has another face. Not yet seen in game.
 - **3.2.2** Tells `dps_ainpcs` who a contact stands with, so that one can say a line too. Not yet seen in game.

@@ -10,6 +10,8 @@ local UNARMED <const> = joaat('WEAPON_UNARMED')
 local FIST_REACH <const>, GUN_REACH <const> = 6.0, 150.0
 ---How many soldiers beat up one player, and from how far they come, in metres.
 local FISTS <const>, FISTS_FROM <const> = 3, 25.0
+---Hit the boss and everybody this close comes, in metres.
+local BOSS_FROM <const> = 90.0
 ---When they shoot, everybody this close takes part.
 local GUNS_FROM <const> = 60.0
 ---Got away: this far from every soldier who is after them.
@@ -27,11 +29,12 @@ local WARNING <const>, GRACE <const> = 6000, 1200
 ---Further back than this, in metres, the player took the warning.
 local BACKED_OFF <const> = 15.0
 ---Whose voice in dps-voice says the warning, and how far it carries, in metres.
-local VOICE <const>, HEARD <const> = 'Rocco', 20.0
+local VOICE <const>, HEARD <const> = 'Rocco Santoro', 20.0
 
 ---@class GangFoe
 ---@field last integer when they last hit somebody
 ---@field mode string
+---@field boss boolean? they hit the boss: everybody comes, and nobody warns
 ---@field warnedAt integer?
 ---@field line integer? which warning they got
 ---@field said boolean? the warning was spoken
@@ -100,11 +103,11 @@ local function pick(key, fight)
                 count += 1
             elseif not fight.on[index] and not members[index].contact and not down(slot) then
                 local far = #(GetEntityCoords(slot.ped) - at)
-                if far <= (foe.mode == SHOOT and GUNS_FROM or FISTS_FROM) then free[#free + 1] = { index, far } end
+                if far <= (foe.boss and BOSS_FROM or foe.mode == SHOOT and GUNS_FROM or FISTS_FROM) then free[#free + 1] = { index, far } end
             end
         end
         table.sort(free, function(a, b) return a[2] < b[2] end)
-        for i = 1, foe.mode == SHOOT and #free or math.min(#free, FISTS - count) do
+        for i = 1, (foe.boss or foe.mode == SHOOT) and #free or math.min(#free, FISTS - count) do
             local index = free[i][1]
             fight.on[index] = who
             fight.health[index] = GetEntityHealth(crew.slots[index].ped)
@@ -115,6 +118,10 @@ end
 ---@param foe GangFoe
 local function warn(foe)
     if foe.mode ~= FISTS_ONLY then return end
+    if foe.boss then
+        foe.mode = SHOOT
+        return
+    end
     foe.mode, foe.warnedAt, foe.line = WARN, GetGameTimer(), math.random(#WarningLines)
 end
 
@@ -224,7 +231,7 @@ RegisterNetEvent('dps_gangwars:hit', function(key, index, who)
     lastCall[src] = now
 
     local slot, member = crew.slots[index], Config.Crews[key].members[index]
-    if not member or member.contact or not isOurs(slot) then return end
+    if not member or not isOurs(slot) then return end
 
     local foe, teller = pedOf(who), pedOf(src)
     if not foe or not teller or isDown(who) then return end
@@ -243,8 +250,9 @@ RegisterNetEvent('dps_gangwars:hit', function(key, index, who)
         end
     end
     known.last = now
+    known.boss = known.boss or member.boss == true
     -- With a weapon there is no talking, and neither is there after a warning. A punch alone never gets here.
-    if armed(foe) or known.mode == WARN and now - known.warnedAt > GRACE then known.mode = SHOOT end
+    if armed(foe) or known.mode == WARN and (known.boss or now - known.warnedAt > GRACE) then known.mode = SHOOT end
     if not fight then run(key) end
 end)
 
