@@ -12,14 +12,14 @@ Config = {
             centre = vector3(723.0, -737.0, 26.5),
             members = {
                 -- Pizza shop tables
-                { contact = true, name = 'Sal', role = 'Pizza shop owner', model = 's_m_y_chef_01', does = 'mob', coords = vector4(740.00, -696.60, 27.77, 90.0), beat = { { vector4(740.00, -694.20, 27.66, 20.0), 9000 }, { vector4(735.00, -694.10, 27.65, 180.0), 22000 } }, stay = 40000 },
-                { contact = true, name = 'Frankie Numbers', role = 'Bookie', model = 'a_m_m_business_01', does = 'talker', talk = 1, side = 1, coords = vector4(737.30, -696.65, 27.8, 270.0) },
-                { contact = true, name = 'Paulie', role = 'Capo', model = 'u_m_m_vince', does = 'talker', talk = 1, side = 2, coords = vector4(738.60, -696.60, 27.8, 90.0) },
-                { role = 'soldier', model = 'g_m_m_armboss_01', does = 'talker', talk = 2, side = 1, weapon = 'WEAPON_PISTOL', coords = vector4(734.40, -696.65, 27.8, 90.0) },
+                { contact = true, person = 'sal', name = 'Sal', role = 'Pizza shop owner', model = 's_m_y_chef_01', does = 'mob', coords = vector4(740.00, -696.60, 27.77, 90.0), beat = { { vector4(740.00, -694.20, 27.66, 20.0), 9000 }, { vector4(735.00, -694.10, 27.65, 180.0), 22000 } }, stay = 40000 },
+                { contact = true, person = 'frankie', name = 'Frankie Numbers', role = 'Bookie', model = 'a_m_m_business_01', does = 'talker', talk = 1, side = 1, coords = vector4(737.30, -696.65, 27.8, 270.0) },
+                { contact = true, person = 'paulie', name = 'Paulie', role = 'Capo', model = 'u_m_m_vince', does = 'talker', talk = 1, side = 2, coords = vector4(738.60, -696.60, 27.8, 90.0) },
+                { contact = true, person = 'aldo', name = 'Aldo', role = 'Boss', model = 'g_m_m_armboss_01', does = 'talker', talk = 2, side = 1, coords = vector4(734.40, -696.65, 27.8, 90.0) },
                 { role = 'soldier', model = 'g_m_m_casrn_01', does = 'talker', talk = 2, side = 2, weapon = 'WEAPON_PISTOL', coords = vector4(732.90, -696.65, 27.8, 270.0) },
 
                 -- Night club
-                { contact = true, name = 'Vinnie', role = 'Club manager', model = 'u_m_m_aldinapoli', does = 'mob', coords = vector4(710.39, -693.34, 27.35, 0.0), beat = { { vector4(710.00, -691.60, 27.22, 0.0), 12000 }, { vector4(713.20, -691.40, 27.35, 180.0), 20000 } }, stay = 45000 },
+                { contact = true, person = 'vinnie', name = 'Vinnie', role = 'Club manager', model = 'u_m_m_aldinapoli', does = 'mob', coords = vector4(710.39, -693.34, 27.35, 0.0), beat = { { vector4(710.00, -691.60, 27.22, 0.0), 12000 }, { vector4(713.20, -691.40, 27.35, 180.0), 20000 } }, stay = 45000 },
                 { role = 'doorman', model = 's_m_y_doorman_01', does = 'guard', weapon = 'WEAPON_PISTOL', coords = vector4(711.89, -693.34, 27.35, 0.0) },
 
                 -- Point 1
