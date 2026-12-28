@@ -160,6 +160,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.2.3** Rocco has another face. Not yet seen in game.
 - **3.2.2** Tells `dps_ainpcs` who a contact stands with, so that one can say a line too. Not yet seen in game.
 - **3.2.1** The man who stands with the boss is Rocco. Not yet seen in game.
 - **3.2.0** The boss has a name and is a contact now. Aldo, Paulie, Frankie, Sal and Vinnie can be talked to through `dps_ainpcs`. Not yet seen in game.
