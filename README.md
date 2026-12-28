@@ -160,6 +160,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.2.1** The man who stands with the boss is Rocco. Not yet seen in game.
 - **3.2.0** The boss has a name and is a contact now. Aldo, Paulie, Frankie, Sal and Vinnie can be talked to through `dps_ainpcs`. Not yet seen in game.
 - **3.1.2** The crew no longer starts half in the ground: held still at the right height until the floor under them has loaded. Not yet seen in game.
 - **3.1.1** One soldier at the pizza shop has another face; the old one now guards the restaurant terrace. Not yet seen in game.
