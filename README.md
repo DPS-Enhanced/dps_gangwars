@@ -166,6 +166,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.5.0** Lenny is on the street, in sight of the pizza shop. Not yet seen in game.
 - **3.4.0** Hit the boss and every soldier comes. Rocco can be talked to. Named people can be hit, not killed. Not yet seen in game.
 - **3.3.0** Fists first, then a warning, then guns (`server/fight.lua`). Not yet seen in game.
 - **3.2.3** Rocco has another face. Not yet seen in game.

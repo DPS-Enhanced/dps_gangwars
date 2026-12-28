@@ -22,6 +22,9 @@ Config = {
                 { contact = true, person = 'vinnie', name = 'Vinnie', role = 'Club manager', model = 'u_m_m_aldinapoli', does = 'mob', coords = vector4(710.39, -693.34, 27.35, 0.0), beat = { { vector4(710.00, -691.60, 27.22, 0.0), 12000 }, { vector4(713.20, -691.40, 27.35, 180.0), 20000 } }, stay = 45000 },
                 { role = 'doorman', model = 's_m_y_doorman_01', does = 'guard', weapon = 'WEAPON_PISTOL', coords = vector4(711.89, -693.34, 27.35, 0.0) },
 
+                -- Lenny, in sight of the pizza shop but never at the tables
+                { contact = true, person = 'lenny', name = 'Lenny', role = 'Fixer', model = 'g_m_m_armlieut_01', does = 'mob', coords = vector4(714.38, -730.88, 26.85, 0.0), beat = { { vector4(710.12, -730.88, 26.84, 0.0), 25000 } }, stay = 40000 },
+
                 -- Point 1
                 { role = 'soldier', model = 's_m_m_highsec_01', does = 'talker', talk = 3, side = 1, weapon = 'WEAPON_PISTOL', coords = vector4(698.38, -762.14, 25.5, 270.0) },
                 { role = 'soldier', model = 'u_m_y_proldriver_01', does = 'talker', talk = 3, side = 2, weapon = 'WEAPON_PISTOL', coords = vector4(699.58, -762.14, 25.5, 90.0) },

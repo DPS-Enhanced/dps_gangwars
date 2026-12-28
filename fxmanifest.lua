@@ -5,7 +5,7 @@ lua54 'yes'
 name 'dps_gangwars'
 author 'DPS'
 description 'Gang presence: standing crews at fixed spots, spawned by the server so every player sees the same people.'
-version '3.4.0'
+version '3.5.0'
 license 'MIT'
 
 shared_scripts {
