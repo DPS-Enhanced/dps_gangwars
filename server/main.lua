@@ -128,7 +128,9 @@ end
 ---@return integer? ped nil when it never came into existence
 local function createPed(member)
     local at = member.coords
-    local ped = CreatePed(4, joaat(member.model), at.x, at.y, at.z, at.w, true, true)
+    -- `coords` is the floor; a ped is placed by the middle of its body, one metre up. It is held there
+    -- until the game that controls it has the floor (client/main.lua).
+    local ped = CreatePed(4, joaat(member.model), at.x, at.y, at.z + 1.0, at.w, true, true)
     if not ped or ped == 0 then return nil end
 
     for _ = 1, CREATE_TRIES do
@@ -166,6 +168,7 @@ local function spawnMember(key, crew, index)
     local ped = createPed(member)
     if not ped then return skipped(key, index, ('the ped %s never came into existence'):format(member.model)) end
 
+    FreezeEntityPosition(ped, true)
     if SetEntityOrphanMode then SetEntityOrphanMode(ped, KEEP_ENTITY) end
 
     -- Only a reference. A player's game reads the rest from its own config.
