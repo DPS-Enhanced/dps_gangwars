@@ -104,6 +104,7 @@ local function buildPost(crew, member)
         stops = stops,
         cycle = cycle,
         contact = member.contact == true,
+        person = member.person,
         weapon = type(member.weapon) == 'string' and joaat(member.weapon) or nil,
         x = member.coords.x,
         y = member.coords.y,
@@ -336,6 +337,10 @@ local function sweep()
             elseif data then
                 letGo(ped)
             end
+
+            -- Every player near can talk to them, not only the one whose game moves the ped.
+            local post = data and GetResourceState('dps_ainpcs') == 'started' and postOf(ped, data)
+            if post and post.person then exports.dps_ainpcs:AttachExternalNPC(post.person, ped) end
         end
     end
 

@@ -33,14 +33,15 @@ Twelve members of the Italian Mob, in five places.
 | Pizza shop tables | Sal, pizza shop owner | Contact |
 | Pizza shop tables | Frankie Numbers, bookie | Contact |
 | Pizza shop tables | Paulie, capo | Contact |
-| Pizza shop tables | Two soldiers | Soldier |
+| Pizza shop tables | Aldo Marchetti, boss | Contact |
+| Pizza shop tables | One soldier | Soldier |
 | Night club | Vinnie, club manager | Contact |
 | Night club | Doorman | Soldier |
 | Point 1 | Two soldiers | Soldier |
 | Point 2 | Two soldiers | Soldier |
 | Point 3 | One soldier | Soldier |
 
-At the pizza shop Frankie and Paulie talk, and so do the two soldiers. Sal walks between the tables.
+At the pizza shop Frankie and Paulie talk, and so do Aldo and his soldier. Sal walks between the tables.
 
 The capo and one soldier use stock ped names that never spawn on the street: `u_m_m_vince` and `u_m_y_proldriver_01`. On the DPS server a model pack streams mob suits over those names. Without such a pack they show as the stock peds. Change `model` in `config.lua` to use any other ped.
 
@@ -102,6 +103,7 @@ The key, here `mob_little_italy`, is also the area name for the ped budget.
 | `role` | A short text, for example `'soldier'` or `'Capo'` |
 | `contact` | `true` for a named face. Leave out for a soldier. |
 | `name` | The contact's name |
+| `person` | The id of a back story in `dps_ainpcs`. With it players can talk to them, when that script runs. |
 | `weapon` | A weapon name for a soldier. Leave out for no weapon. |
 
 ### Add a member
@@ -158,6 +160,7 @@ MIT. See `LICENSE`.
 
 ## Recent changes
 
+- **3.2.0** The boss has a name and is a contact now. Aldo, Paulie, Frankie, Sal and Vinnie can be talked to through `dps_ainpcs`. Not yet seen in game.
 - **3.1.2** The crew no longer starts half in the ground: held still at the right height until the floor under them has loaded. Not yet seen in game.
 - **3.1.1** One soldier at the pizza shop has another face; the old one now guards the restaurant terrace. Not yet seen in game.
 - **3.1.0** The crew moves: conversations, beats, and soldiers who step forward when a gun is out. `scenario` in the config is now `does`. Not yet seen in game.

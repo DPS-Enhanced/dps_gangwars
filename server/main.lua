@@ -157,6 +157,15 @@ local function skipped(key, index, why)
     return { goneAt = os.time() }
 end
 
+---Hands a member with a back story to dps_ainpcs, so players can talk to them.
+---@param member table
+local function giveVoice(member)
+    if not member.person or GetResourceState('dps_ainpcs') ~= 'started' then return end
+    if not exports.dps_ainpcs:RegisterExternalNPC({ id = member.person, homeLocation = member.coords }) then
+        say(('%s can not talk: dps_ainpcs refused'):format(member.person))
+    end
+end
+
 ---@param key string
 ---@param crew GangCrew
 ---@param index integer
@@ -188,6 +197,8 @@ local function spawnMember(key, crew, index)
         if DoesEntityExist(ped) then DeleteEntity(ped) end
         return skipped(key, index, ('dps_npc refused it: %s'):format(tostring(called and reason or ok)))
     end
+
+    giveVoice(member)
 
     local model = GetEntityModel(ped) & 0xFFFFFFFF
     return { ped = ped, netId = netId, model = model ~= 0 and model or nil }
