@@ -50,7 +50,7 @@ local NEUTRAL <const>, ALLY <const> = 3, 1
 local groups = {}
 ---@type table<string, table<integer, GangPost|false>> crew key -> member index -> post, false when the member is unusable
 local posts = {}
----@type table<integer, { at: any, living: boolean?, forward: boolean? }> ped -> what this game has it doing
+---@type table<integer, { at: any, living: boolean?, forward: boolean?, standing: boolean? }> ped -> what this game has it doing
 local applied = {}
 
 ---@param gang string
@@ -218,6 +218,30 @@ local function stepForward(ped, post, how)
     return true
 end
 
+---Sets a ped on the floor and lets go of it. Until the floor there has loaded it is held still, so
+---nobody sinks or falls.
+---@param ped integer
+---@param post GangPost
+---@return boolean standing
+local function stand(ped, post)
+    local place, at = placeOf(post), GetEntityCoords(ped)
+    local lost = at.z < place.z + 0.5 or at.z > place.z + 2.5
+    local x, y = lost and place.x or at.x, lost and place.y or at.y
+    local ray = StartExpensiveSynchronousShapeTestLosProbe(x, y, place.z + 1.2, x, y, place.z - 1.2, 1, ped, 7)
+    local _, hit, floor = GetShapeTestResult(ray)
+
+    if hit ~= true and hit ~= 1 then
+        FreezeEntityPosition(ped, true)
+        if lost then SetEntityCoordsNoOffset(ped, x, y, place.z + 1.0, false, false, false) end
+        return false
+    end
+    if lost or math.abs(at.z - floor.z - 1.0) > 0.15 then
+        SetEntityCoordsNoOffset(ped, x, y, floor.z + 1.0, false, false, false)
+    end
+    FreezeEntityPosition(ped, false)
+    return true
+end
+
 ---Puts a crew ped this game controls where it should be, and lets it live there.
 ---@param ped integer
 ---@param data any the state value
@@ -230,6 +254,13 @@ local function tend(ped, data)
         applied[ped] = {}
     end
     local how = applied[ped]
+
+    -- fell through after all: set right again
+    if how.standing and GetEntityCoords(ped).z < placeOf(post).z - 1.5 then how.standing, how.living = nil, nil end
+    if not how.standing then
+        how.standing = stand(ped, post)
+        if not how.standing then return end
+    end
 
     if busy(ped) then
         how.living = nil
